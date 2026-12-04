@@ -24,7 +24,28 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Fix Java Kotlin compatibility
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
 
+          p = Path("project/AayuzehAutoLive/app/build.gradle.kts")
+          s = p.read_text()
+
+          fix = """
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+
+              kotlinOptions {
+                  jvmTarget = "17"
+              }
+          """
+
+          s = s.replace("android {", "android {\n" + fix, 1)
+          p.write_text(s)
+          PY
       - name: Build APK
         run: gradle -p project/AayuzehAutoLive assembleDebug
 
